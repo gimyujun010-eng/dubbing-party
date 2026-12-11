@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>더빙 파티</title>
+<style>
+:root{color-scheme:dark;--bg:#10131d;--panel:#1b2030;--line:#30384d;--text:#f5f6fb;--muted:#aab2c5;--accent:#8b7cff;--good:#49d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#29244a 0,transparent 38%),var(--bg);color:var(--text);font:16px system-ui,-apple-system,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px 56px}.brand{font-weight:800;letter-spacing:.3px;color:#c5beff}.hero{margin:24px 0}.hero h1{font-size:32px;margin:8px 0}.hero p,.muted{color:var(--muted);line-height:1.55}.panel{background:rgba(27,32,48,.96);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0002}
+h2{font-size:19px;margin:0 0 14px}.tabs{display:flex;gap:8px;margin:16px 0}.tab,button{border:0;border-radius:12px;padding:12px 15px;font-weight:700;background:#30384d;color:var(--text);font-size:15px}.tab.active,button.primary{background:var(--accent);color:white}.tab{flex:1}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);background:#111624;color:var(--text);padding:13px;border-radius:11px;font:inherit}textarea{min-height:76px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.full{width:100%;margin-top:14px}.hidden{display:none!important}.code{font-size:28px;letter-spacing:5px;font-weight:900;color:#d4ceff}.pill{display:inline-block;background:#30384d;padding:5px 9px;border-radius:99px;font-size:12px;color:#d8dcf0}.notice{font-size:13px;color:#f5d58a;background:#45391e;padding:11px;border-radius:10px;line-height:1.5}.success{color:var(--good)}.video{width:100%;max-height:330px;background:#080a10;border-radius:12px;margin-top:12px}.line{height:1px;background:var(--line);margin:15px 0}.dialogue{border:1px solid var(--line);padding:12px;border-radius:12px;margin:10px 0}.dialogue-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.dialogue p{margin:8px 0;color:#e6e8f2}.small{font-size:12px;color:var(--muted)}.member{padding:9px 0;border-bottom:1px solid var(--line)}footer{color:#7f899f;font-size:12px;text-align:center;margin-top:26px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.hero h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="brand">🎙️ DUBBING PARTY</div>
+ <section class="hero"><span class="pill">최대 5명 · 더빙 게임</span><h1>영상에 목소리를 입혀봐!</h1><p>방을 만들고 친구들과 대사를 나눠 연기하는 더빙 파티의 첫 번째 시제품이야.</p></section>
+ <section id="lobby">
+  <div class="tabs"><button class="tab active" id="createTab">방 만들기</button><button class="tab" id="joinTab">방 참가하기</button></div>
+  <div class="panel" id="createPanel"><h2>새로운 방 만들기</h2>
+   <label>방 비밀번호 (4~12자)</label><input id="newPassword" type="password" minlength="4" maxlength="12" placeholder="비밀번호 입력">
+   <label>내 닉네임</label><input id="hostName" maxlength="12" placeholder="예: 더빙왕" value="방장">
+   <button class="primary full" id="createBtn">방 만들기</button>
+  </div>
+  <div class="panel hidden" id="joinPanel"><h2>친구 방 참가하기</h2>
+   <label>방 코드</label><input id="joinCode" maxlength="6" placeholder="예: A7K2Q9" autocapitalize="characters">
+   <label>비밀번호</label><input id="joinPassword" type="password" placeholder="방 비밀번호">
+   <label>내 닉네임</label><input id="joinName" maxlength="12" placeholder="닉네임">
+   <button class="primary full" id="joinBtn">참가하기</button>
+  </div>
+  <p class="notice">현재 버전은 화면과 기능을 시험하는 시제품이야. 방 정보는 이 브라우저 안에서만 저장되므로 다른 휴대폰의 친구와 실시간으로 연결되지는 않아. 실제 온라인 멀티플레이는 다음 단계에서 서버를 연결해야 해.</p>
+ </section>
+ <section id="room" class="hidden">
+  <div class="panel">
+   <div class="pill">내 방 코드</div><div class="code" id="roomCode">------</div>
+   <button id="copyCode">코드 복사</button>
+   <div class="line"></div><div class="grid"><div><span class="small">참가 인원</span><h2 id="count">1 / 5명</h2></div><div><span class="small">방장</span><h2 id="hostLabel">-</h2></div></div>
+   <div id="members"></div>
+  </div>
+  <div class="panel"><h2>1. 더빙할 영상</h2><label>휴대폰에서 영상 선택</label><input type="file" id="videoFile" accept="video/*"><video class="video hidden" id="videoPreview" controls playsinline></video><p class="small">영상은 현재 기기에서 미리보기만 해. 온라인 공유 기능은 서버 연결 후 추가할 거야.</p></div>
+  <div class="panel"><h2>2. 대사 만들기</h2>
+   <label>캐릭터 이름</label><input id="character" maxlength="20" placeholder="예: 주인공">
+   <label>대사</label><textarea id="dialogueText" placeholder="더빙할 대사를 입력해 줘."></textarea>
+   <button class="primary full" id="addDialogue">대사 추가</button>
+   <div id="dialogues"><p class="muted">아직 등록된 대사가 없어.</p></div>
+  </div>
+  <div class="panel"><h2>3. 내 목소리 녹음</h2><p class="muted">녹음할 대사를 선택한 뒤 녹음 버튼을 눌러.</p>
+   <label>녹음할 대사</label><select id="recordTarget"><option value="">대사를 먼저 추가해 줘.</option></select>
+   <div class="grid"><button class="primary" id="recordBtn">● 녹음 시작</button><button id="stopBtn" disabled>녹음 종료</button></div>
+   <div id="recordStatus" class="small" style="margin-top:10px">녹음 전</div><div id="recordings"></div>
+  </div>
+  <button id="leaveBtn" class="full">로비로 나가기</button>
+ </section>
+ <footer>더빙 파티 · 초기 시제품</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let currentRoom=null, dialogues=[], recorder=null, chunks=[], recordings=[];
+let localRooms={};
+function code(){return Array.from({length:6},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('')}
+function showRoom(room){currentRoom=room;$('lobby').classList.add('hidden');$('room').classList.remove('hidden');$('roomCode').textContent=room.code;$('hostLabel').textContent=room.host;renderMembers()}
+function renderMembers(){$('count').textContent=(currentRoom.members.length)+' / 5명';$('members').innerHTML=currentRoom.members.map((m,i)=>`<div class="member">${i===0?'👑':'🎤'} ${escapeHtml(m)}</div>`).join('')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('createTab').onclick=()=>{$('createTab').classList.add('active');$('joinTab').classList.remove('active');$('createPanel').classList.remove('hidden');$('joinPanel').classList.add('hidden')};
+$('joinTab').onclick=()=>{$('joinTab').classList.add('active');$('createTab').classList.remove('active');$('joinPanel').classList.remove('hidden');$('createPanel').classList.add('hidden')};
+$('createBtn').onclick=()=>{let pw=$('newPassword').value,name=$('hostName').value.trim()||'방장';if(pw.length<4)return alert('비밀번호를 4자 이상 입력해 줘.');let c=code();localRooms[c]={code:c,password:pw,host:name,members:[name]};showRoom(localRooms[c])};
+$('joinBtn').onclick=()=>{let c=$('joinCode').value.trim().toUpperCase(),pw=$('joinPassword').value,name=$('joinName').value.trim()||'게스트';let r=localRooms[c];if(!r)return alert('이 브라우저에 해당 방이 없어. 현재는 실제 온라인 접속이 지원되지 않아.');if(r.password!==pw)return alert('비밀번호가 맞지 않아.');if(r.members.length>=5)return alert('방이 가득 찼어. 최대 5명이야.');r.members.push(name);showRoom(r)};
+$('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(currentRoom.code);$('copyCode').textContent='복사 완료!'}catch(e){alert('방 코드: '+currentRoom.code)}};
+$('videoFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let v=$('videoPreview');v.src=URL.createObjectURL(f);v.classList.remove('hidden')};
+$('addDialogue').onclick=()=>{let ch=$('character').value.trim(),tx=$('dialogueText').value.trim();if(!ch||!tx)return alert('캐릭터 이름과 대사를 모두 입력해 줘.');dialogues.push({ch,tx});$('character').value='';$('dialogueText').value='';renderDialogues()};
+function renderDialogues(){$('dialogues').innerHTML=dialogues.length?dialogues.map((d,i)=>`<div class="dialogue"><div class="dialogue-top"><b>${escapeHtml(d.ch)}</b><span class="pill">대사 ${i+1}</span></div><p>${escapeHtml(d.tx)}</p></div>`).join(''):'<p class="muted">아직 등록된 대사가 없어.</p>';$('recordTarget').innerHTML=dialogues.length?dialogues.map((d,i)=>`<option value="${i}">${escapeHtml(d.ch)}: ${escapeHtml(d.tx.slice(0,28))}</option>`).join(''):'<option value="">대사를 먼저 추가해 줘.</option>'}
+$('recordBtn').onclick=async()=>{if(!dialogues.length)return alert('먼저 대사를 추가해 줘.');if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return alert('이 브라우저에서는 녹음을 지원하지 않아. 크롬에서 HTTPS로 열어 줘.');try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{let blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'}),url=URL.createObjectURL(blob),idx=Number($('recordTarget').value);recordings.push({url,idx});let d=dialogues[idx];let wrap=document.createElement('div');wrap.className='dialogue';let title=document.createElement('b');title.textContent=d.ch+' 녹음';let audio=document.createElement('audio');audio.controls=true;audio.src=url;audio.style.width='100%';wrap.append(title,audio);$('recordings').append(wrap);stream.getTracks().forEach(t=>t.stop());$('recordStatus').textContent='녹음 저장 완료'};recorder.start();$('recordBtn').disabled=true;$('stopBtn').disabled=false;$('recordStatus').textContent='녹음 중…'}catch(e){alert('마이크 권한을 허용해 줘.')}};$('stopBtn').onclick=()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();$('recordBtn').disabled=false;$('stopBtn').disabled=true}};
+$('leaveBtn').onclick=()=>{if(recorder&&recorder.state!=='inactive')recorder.stop();$('room').classList.add('hidden');$('lobby').classList.remove('hidden');currentRoom=null;dialogues=[];recordings=[];$('recordings').innerHTML='';$('videoPreview').classList.add('hidden');$('videoPreview').removeAttribute('src');renderDialogues()};
+</script>
+</body></html>
